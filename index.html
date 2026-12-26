@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cadence — C1 English Speaking Studio</title>
+  <meta name="description" content="English-only AI speaking studio powered by Gemini Live API with American accent, 80% pacing, diagnostic assessments, debate mode, spaced-repetition quizzes, and downloadable PDF reports." />
+  <meta name="theme-color" content="#0F5C4D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Fonts: Plus Jakarta Sans + Newsreader + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+  <!-- jsPDF for 1-tap crisp vector PDF report downloads (with native Print-to-PDF fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Side Navigation Rail (Tablet Landscape & Laptop) -->
+    <aside class="nav-rail" aria-label="Primary navigation">
+      <div class="brand">
+        <img class="brand-mark" src="./icons/icon-192.png" alt="Cadence logo" />
+        <div class="brand-text">
+          <span class="brand-name">Cadence</span>
+          <span class="brand-sub">C1 Speaking Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="studio" id="nav-studio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span>Studio</span>
+        </button>
+
+        <button class="nav-item" data-view="quiz" id="nav-quiz">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span>Recall Quiz</span>
+          <span class="nav-badge hidden" id="railQuizBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="reports" id="nav-reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+          <span>Reports</span>
+        </button>
+
+        <button class="nav-item" data-view="progress" id="nav-progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Progress</span>
+        </button>
+
+        <button class="nav-item" data-view="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="streak-chip">
+          <div>
+            <div class="label">Daily Streak</div>
+            <div class="text-muted" id="railMinutes">0 min total</div>
+          </div>
+          <div class="value" id="railStreak">0d</div>
+        </div>
+        <div class="sync-status-row">
+          <span class="status-dot" id="railSyncDot"></span>
+          <span id="railSyncText">Local storage</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <section class="view active" id="view-studio" aria-label="Speaking Studio"></section>
+      <section class="view" id="view-quiz" aria-label="Recall Quiz"></section>
+      <section class="view" id="view-reports" aria-label="Session Reports"></section>
+      <section class="view" id="view-progress" aria-label="Progress and Archive"></section>
+      <section class="view" id="view-settings" aria-label="Settings"></section>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation (Portrait Tablet & Mobile) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="nav-item active" data-view="studio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      <span>Studio</span>
+    </button>
+    <button class="nav-item" data-view="quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+      <span>Quiz</span>
+      <span class="nav-badge hidden" id="mobileQuizBadge">0</span>
+    </button>
+    <button class="nav-item" data-view="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Reports</span>
+    </button>
+    <button class="nav-item" data-view="progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Progress</span>
+    </button>
+    <button class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Full-Focus Live Speaking Overlay -->
+  <div class="live-overlay" id="liveOverlay" role="dialog" aria-modal="true" aria-label="Live speaking session">
+    <div class="live-topbar">
+      <div class="live-session-info">
+        <span class="tag tag-accent" id="liveModeBadge">Normal</span>
+        <span class="tag" id="livePersonaBadge">Coach</span>
+        <span class="tag tag-mono" id="liveSpeedBadge">US · 80%</span>
+      </div>
+      <div class="flex-gap">
+        <span class="live-timer" id="liveTimer">00:00</span>
+        <button class="btn btn-danger btn-sm" id="btnEndSession">End &amp; Report</button>
+      </div>
+    </div>
+
+    <div class="live-center">
+      <div class="live-state-label" id="liveStateLabel">Connecting to Gemini Live...</div>
+      <h2 class="live-topic-heading" id="liveTopicHeading"></h2>
+
+      <div class="visualizer-wrap">
+        <canvas id="audioVisualizer" width="480" height="240"></canvas>
+      </div>
+
+      <div class="live-transcript hidden" id="liveTranscript" aria-live="polite"></div>
+    </div>
+
+    <div class="live-controls">
+      <button class="ptt-button" id="pttButton" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span id="pttLabel">Tap to Speak</span>
+      </button>
+
+      <div class="live-toolbar">
+        <button class="btn btn-secondary btn-sm" id="btnToggleLiveMode">Mode: Push-to-Talk</button>
+        <button class="btn btn-secondary btn-sm" id="btnTogglePttStyle">Tap Mode</button>
+        <button class="btn btn-secondary btn-sm" id="btnToggleTranscript">Show Transcript</button>
+        <button class="btn btn-secondary btn-sm" id="btnRecordSample">
+          <span class="rec-dot hidden" id="sampleRecDot"></span>
+          <span id="sampleRecLabel">Save Voice Sample</span>
+        </button>
+      </div>
+      <div class="text-muted" id="liveHint">English-only immersion · Corrections appear in your PDF report at the end.</div>
+    </div>
+  </div>
+
+  <!-- Analyzing Overlay -->
+  <div class="analyzing-overlay" id="analyzingOverlay">
+    <div class="spinner"></div>
+    <h3 id="analyzingTitle">Generating your session report...</h3>
+    <p class="text-secondary" id="analyzingSub">Reviewing your speech, identifying error patterns, and crafting C1 upgrades.</p>
+  </div>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- App Script Modules -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
